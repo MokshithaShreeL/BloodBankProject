@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital — Blood Bank</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🏥</div>
+            <div class="sidebar-title" id="sidebarHospitalName">Hospital</div>
+            <div class="sidebar-role">Hospital Portal</div>
+        </div>
+        <div class="sidebar-user">
+            <strong id="sidebarCoordName">Coordinator</strong><br>
+            <small style="opacity:0.7">Hospital Coordinator</small><br>
+            <small id="sidebarBalance" style="color:#ffeaa7;font-family:monospace">Balance: ₹0.00</small>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-label">Overview</span>
+                <button class="nav-item active" onclick="showPage('dashboard')">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Blood Requests</span>
+                <button class="nav-item" onclick="showPage('newrequest')">
+                    <span class="nav-icon">🩸</span> New Request
+                </button>
+                <button class="nav-item" onclick="showPage('myrequests')">
+                    <span class="nav-icon">📋</span> My Requests
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Finance</span>
+                <button class="nav-item" onclick="showPage('invoices')">
+                    <span class="nav-icon">🧾</span> Invoices
+                </button>
+                <button class="nav-item" onclick="showPage('payment')">
+                    <span class="nav-icon">💳</span> Make Payment
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Info</span>
+                <button class="nav-item" onclick="showPage('stock')">
+                    <span class="nav-icon">🧪</span> Stock Availability
+                </button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="nav-item" onclick="logout()">
+                <span class="nav-icon">🚪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" id="pageTitle">Dashboard</div>
+                <div class="topbar-breadcrumb" id="pageBreadcrumb">Hospital › Dashboard</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <span id="currentTime" style="font-family:monospace;font-size:0.85rem;color:var(--muted)"></span>
+                <span class="badge badge-success">Hospital</span>
+            </div>
+        </div>
+
+        <div class="page-content">
+
+            <!-- DASHBOARD -->
+            <div id="page-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-num" id="st-requests">…</div><div class="stat-label">Total Requests</div></div></div>
+                    <div class="stat-card warning"><div class="stat-icon">⏳</div><div><div class="stat-num" id="st-pending">…</div><div class="stat-label">Pending</div></div></div>
+                    <div class="stat-card success"><div class="stat-icon">✅</div><div><div class="stat-num" id="st-approved">…</div><div class="stat-label">Approved</div></div></div>
+                    <div class="stat-card info"><div class="stat-icon">💰</div><div><div class="stat-num" id="st-balance">…</div><div class="stat-label">Wallet Balance</div></div></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📋 Recent Requests</div>
+                            <button class="btn btn-sm btn-outline" onclick="showPage('myrequests')">View All →</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>ID</th><th>Blood</th><th>Qty</th><th>Status</th></tr></thead>
+                                    <tbody id="recentRequestsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🧾 Recent Invoices</div>
+                            <button class="btn btn-sm btn-outline" onclick="showPage('invoices')">View All →</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead>
+                                    <tbody id="recentInvoicesBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW REQUEST -->
+            <div id="page-newrequest" class="hidden">
+                <div class="card" style="max-width:600px;margin:0 auto;">
+                    <div class="card-header"><div class="card-title">🩸 Submit Blood Request</div></div>
+                    <div class="card-body">
+                        <div id="reqAlert"></div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Blood Group *</label>
+                                <select class="form-control form-select" id="reqBG" onchange="updatePricePreview()">
+                                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                    <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity (units) *</label>
+                                <input type="number" class="form-control" id="reqQty" min="1" max="100" value="1" oninput="updatePricePreview()">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Emergency Level *</label>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+                                <label style="cursor:pointer;">
+                                    <input type="radio" name="emergency" value="HIGH" id="emHigh">
+                                    <div class="role-card" id="emHighCard" onclick="selectEmergency('HIGH')" style="padding:16px 8px;">
+                                        <div style="font-size:24px">🚨</div>
+                                        <div style="font-size:0.75rem;font-weight:700;color:var(--danger)">HIGH</div>
+                                        <div style="font-size:0.65rem;color:var(--muted)">Within 2 hours</div>
+                                    </div>
+                                </label>
+                                <label style="cursor:pointer;">
+                                    <input type="radio" name="emergency" value="MEDIUM" id="emMed">
+                                    <div class="role-card" id="emMedCard" onclick="selectEmergency('MEDIUM')" style="padding:16px 8px;">
+                                        <div style="font-size:24px">⚡</div>
+                                        <div style="font-size:0.75rem;font-weight:700;color:var(--warning)">MEDIUM</div>
+                                        <div style="font-size:0.65rem;color:var(--muted)">Within 4 hours</div>
+                                    </div>
+                                </label>
+                                <label style="cursor:pointer;">
+                                    <input type="radio" name="emergency" value="LOW" id="emLow" checked>
+                                    <div class="role-card active" id="emLowCard" onclick="selectEmergency('LOW')" style="padding:16px 8px;">
+                                        <div style="font-size:24px">📋</div>
+                                        <div style="font-size:0.75rem;font-weight:700;color:var(--info)">LOW</div>
+                                        <div style="font-size:0.65rem;color:var(--muted)">Within 8 hours</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Price Preview -->
+                        <div id="pricePreview" style="background:#fdf6ec;border:1px solid var(--border);border-radius:8px;padding:16px;margin:12px 0;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span>Blood Group:</span><strong id="prevBG">A+</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span>Price per unit:</span><strong id="prevPrice">₹2,500</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:1.1rem;border-top:1px solid var(--border);padding-top:8px;">
+                                <span>Estimated Total:</span><strong id="prevTotal" style="color:var(--blood-dark)">₹2,500</strong>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" onclick="submitRequest()">🩸 Submit Blood Request</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MY REQUESTS -->
+            <div id="page-myrequests" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📋 My Blood Requests</div>
+                        <button class="btn btn-sm btn-primary" onclick="showPage('newrequest')">+ New Request</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Blood Group</th><th>Quantity</th><th>Emergency</th>
+                                    <th>Status</th><th>Approved Units</th><th>Total Cost</th>
+                                    <th>Invoice</th><th>Submitted</th>
+                                </tr></thead>
+                                <tbody id="myRequestsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVOICES -->
+            <div id="page-invoices" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🧾 Invoices</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Invoice #</th><th>Date</th><th>Subtotal</th>
+                                    <th>Tax (5%)</th><th>Total Amount</th><th>Status</th><th>Action</th><th>Download</th>
+                                </tr></thead>
+                                <tbody id="invoicesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAYMENT -->
+            <div id="page-payment" class="hidden">
+                <div class="card" style="max-width:560px;margin:0 auto;">
+                    <div class="card-header"><div class="card-title">💳 Make Payment</div></div>
+                    <div class="card-body">
+                        <div id="payAlert"></div>
+                        <div style="background:linear-gradient(135deg,var(--blood-deep),var(--blood));color:white;border-radius:var(--radius);padding:24px;margin-bottom:20px;">
+                            <div style="font-size:0.85rem;opacity:0.75;margin-bottom:4px">Current Wallet Balance</div>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700" id="walletBalance">₹0.00</div>
+                            <div style="font-size:0.8rem;opacity:0.65;margin-top:8px" id="hospitalNameDisplay"></div>
+                        </div>
+                        <div id="pendingInvoicesList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCK -->
+            <div id="page-stock" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🧪 Current Blood Stock Availability</div>
+                        <button class="btn btn-sm btn-outline" onclick="loadStock()">🔄 Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info" style="margin-bottom:16px;">
+                            For urgent requirements contact: <strong>+91-1800-BLOODBANK</strong>
+                        </div>
+                        <div class="stock-grid" id="hospStock"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Pay Invoice Modal -->
+<div id="payInvoiceModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">💳 Pay Invoice</span>
+            <button class="modal-close" onclick="closeModal('payInvoiceModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="payModalAlert"></div>
+            <div id="payInvoiceDetails" style="background:#fdf6ec;padding:16px;border-radius:8px;margin-bottom:16px;"></div>
+            <div class="form-group">
+                <label>Payment Amount (₹) *</label>
+                <input type="number" class="form-control" id="payAmount" step="0.01">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('payInvoiceModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitPayment()">✅ Confirm Payment</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+const BLOOD_PRICES = { 'A+': 2500, 'A-': 3000, 'B+': 2500, 'B-': 3000, 'AB+': 3500, 'AB-': 4000, 'O+': 2800, 'O-': 3500 };
+
+const user = getSession('user');
+if (!user || user.role !== 'HOSPITAL') window.location.href = '../index.html';
+
+document.getElementById('sidebarHospitalName').textContent = user.hospitalName;
+document.getElementById('sidebarCoordName').textContent = user.coordinatorName;
+document.getElementById('sidebarBalance').textContent = `Balance: ₹${(user.balance || 0).toFixed(2)}`;
+
+setInterval(() => { document.getElementById('currentTime').textContent = new Date().toLocaleTimeString(); }, 1000);
+
+const pages = ['dashboard','newrequest','myrequests','invoices','payment','stock'];
+const titles = { dashboard:'Dashboard', newrequest:'New Blood Request', myrequests:'My Requests', invoices:'Invoices', payment:'Make Payment', stock:'Stock Availability' };
+
+function showPage(page) {
+    pages.forEach(p => document.getElementById('page-' + p).classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('pageTitle').textContent = titles[page];
+    document.getElementById('pageBreadcrumb').textContent = 'Hospital › ' + titles[page];
+    if (page === 'dashboard') loadDashboard();
+    else if (page === 'myrequests') loadMyRequests();
+    else if (page === 'invoices') loadInvoices();
+    else if (page === 'payment') loadPayment();
+    else if (page === 'stock') loadStock();
+}
+
+async function loadDashboard() {
+    const reqs = await apiCall(`/requests/hospital/${user.hospitalId}`);
+    const invs = await apiCall(`/invoices/hospital/${user.hospitalId}`);
+
+    // Update stats
+    const total = reqs ? reqs.length : 0;
+    const pending = reqs ? reqs.filter(r => r.status === 'Pending').length : 0;
+    const approved = reqs ? reqs.filter(r => r.status === 'Approved').length : 0;
+
+    document.getElementById('st-requests').textContent = total;
+    document.getElementById('st-pending').textContent = pending;
+    document.getElementById('st-approved').textContent = approved;
+
+    // Refresh balance
+    const hospitals = await apiCall('/hospitals');
+    const myHospital = hospitals?.find(h => h.hospitalId == user.hospitalId);
+    if (myHospital) {
+        user.balance = myHospital.balance;
+        setSession('user', user);
+        document.getElementById('st-balance').textContent = `₹${myHospital.balance?.toFixed(2) || '0.00'}`;
+        document.getElementById('sidebarBalance').textContent = `Balance: ₹${myHospital.balance?.toFixed(2) || '0.00'}`;
+    }
+
+    // Recent requests
+    const rTbody = document.getElementById('recentRequestsBody');
+    if (reqs && reqs.length) {
+        rTbody.innerHTML = reqs.slice(-5).reverse().map(r => `<tr>
+            <td><code>${r.requestId}</code></td>
+            <td><span class="bg-badge">${r.bloodGroup}</span></td>
+            <td>${(r.quantity || 0) + (r.approvedUnits || 0)}</td>
+            <td><span class="badge ${r.status==='Approved'?'badge-success':r.status==='Rejected'?'badge-danger':'badge-warning'}">${r.status}</span></td>
+        </tr>`).join('');
+    } else {
+        rTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No requests yet</td></tr>';
+    }
+
+    // Recent invoices
+    const iTbody = document.getElementById('recentInvoicesBody');
+    if (invs && invs.length) {
+        iTbody.innerHTML = invs.slice(-5).reverse().map(i => `<tr>
+            <td><code>${i.invoiceNumber}</code></td>
+            <td>₹${i.totalAmount?.toFixed(2)}</td>
+            <td><span class="badge ${i.status==='PAID'?'badge-success':'badge-warning'}">${i.status}</span></td>
+        </tr>`).join('');
+    } else {
+        iTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted)">No invoices</td></tr>';
+    }
+}
+
+async function loadMyRequests() {
+    const reqs = await apiCall(`/requests/hospital/${user.hospitalId}`);
+    const tbody = document.getElementById('myRequestsBody');
+    if (!reqs || !reqs.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">No requests yet. <a href="#" onclick="showPage(\'newrequest\')">Create one →</a></td></tr>';
+        return;
+    }
+    tbody.innerHTML = reqs.map(r => `<tr>
+        <td><code>${r.requestId}</code></td>
+        <td><span class="bg-badge">${r.bloodGroup}</span></td>
+        <td>${(r.quantity || 0) + (r.approvedUnits || 0)}</td>
+        <td><span class="badge ${r.emergencyLevel==='HIGH'?'badge-danger':r.emergencyLevel==='MEDIUM'?'badge-warning':'badge-info'}">${r.emergencyLevel}</span></td>
+        <td><span class="badge ${r.status==='Approved'?'badge-success':r.status==='Rejected'?'badge-danger':r.status==='Partially Approved'?'badge-warning':'badge-info'}">${r.status}</span></td>
+        <td style="font-family:monospace">${r.approvedUnits || 0}</td>
+        <td style="font-family:monospace">₹${(r.totalCost || 0).toFixed(2)}</td>
+        <td>${r.invoiceNumber ? `<code>${r.invoiceNumber}</code>` : '—'}</td>
+        <td style="font-size:0.8rem">${r.dateTime || '—'}</td>
+    </tr>`).join('');
+}
+
+async function loadInvoices() {
+    const invs = await apiCall(`/invoices/hospital/${user.hospitalId}`);
+    const tbody = document.getElementById('invoicesBody');
+    if (!invs || !invs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No invoices yet</td></tr>';
+        return;
+    }
+    tbody.innerHTML = invs.map(i => `<tr>
+        <td><code>${i.invoiceNumber}</code></td>
+        <td>${i.invoiceDate}</td>
+        <td>₹${i.subtotal?.toFixed(2)}</td>
+        <td>₹${i.tax?.toFixed(2)}</td>
+        <td style="font-weight:700">₹${i.totalAmount?.toFixed(2)}</td>
+        <td><span class="badge ${i.status==='PAID'?'badge-success':'badge-warning'}">${i.status}</span></td>
+        <td>${i.status === 'PENDING' ?
+            `<button class="btn btn-sm btn-primary" onclick="openPayModal('${i.invoiceNumber}', ${i.totalAmount})">Pay</button>` : '✅ Paid'}</td>
+        <td><button class="btn btn-sm btn-outline" onclick="downloadInvoicePDF('${i.invoiceNumber}')">⬇ PDF</button></td>
+    </tr>`).join('');
+}
+
+async function loadPayment() {
+    const hospitals = await apiCall('/hospitals');
+    const myHospital = hospitals?.find(h => h.hospitalId == user.hospitalId);
+    const balance = myHospital?.balance || 0;
+    document.getElementById('walletBalance').textContent = `₹${balance.toFixed(2)}`;
+    document.getElementById('hospitalNameDisplay').textContent = user.hospitalName;
+
+    const invs = await apiCall(`/invoices/hospital/${user.hospitalId}`);
+    const pending = invs?.filter(i => i.status === 'PENDING') || [];
+    const listDiv = document.getElementById('pendingInvoicesList');
+
+    if (!pending.length) {
+        listDiv.innerHTML = '<div class="alert alert-success">✅ No pending payments!</div>';
+        return;
+    }
+
+    listDiv.innerHTML = `<h3 style="margin-bottom:12px;color:var(--blood-dark)">Pending Invoices (${pending.length})</h3>` +
+        pending.map(i => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <code style="font-size:1rem">${i.invoiceNumber}</code><br>
+                <small style="color:var(--muted)">${i.invoiceDate}</small>
+            </div>
+            <div style="text-align:right">
+                <div style="font-family:monospace;font-size:1.3rem;font-weight:700;color:var(--blood-dark)">₹${i.totalAmount?.toFixed(2)}</div>
+                <button class="btn btn-sm btn-primary" onclick="openPayModal('${i.invoiceNumber}', ${i.totalAmount})">Pay Now</button>
+            </div>
+        </div>`).join('');
+}
+
+async function loadStock() {
+    const data = await apiCall('/stock');
+    if (!data || !data.stock) return;
+    const c = document.getElementById('hospStock');
+    c.innerHTML = data.stock.map(s => {
+        const cls = s.status === 'GOOD' ? 'good' : s.status === 'LOW' ? 'low' : s.status === 'CRITICAL' ? 'critical' : 'out';
+        const color = cls === 'good' ? 'var(--success)' : cls === 'low' ? 'var(--warning)' : cls === 'critical' ? 'var(--danger)' : '#aaa';
+        return `<div class="stock-item ${cls}">
+            <div class="stock-group">${s.bloodGroup}</div>
+            <div class="stock-units" style="color:${color}">${s.units}</div>
+            <div class="stock-price">₹${s.price.toLocaleString()}/unit</div>
+            <div class="stock-status" style="color:${color}">${s.status}</div>
+        </div>`;
+    }).join('');
+}
+
+// Request form
+let selectedEmergency = 'LOW';
+function selectEmergency(level) {
+    selectedEmergency = level;
+    ['HIGH','MEDIUM','LOW'].forEach(l => {
+        document.getElementById(`em${l.charAt(0)+l.slice(1).toLowerCase()}Card`).classList.toggle('active', l === level);
+    });
+    updatePricePreview();
+}
+function selectEmergency(level) {
+    selectedEmergency = level;
+    document.getElementById('emHighCard').classList.toggle('active', level === 'HIGH');
+    document.getElementById('emMedCard').classList.toggle('active', level === 'MEDIUM');
+    document.getElementById('emLowCard').classList.toggle('active', level === 'LOW');
+    updatePricePreview();
+}
+
+function updatePricePreview() {
+    const bg = document.getElementById('reqBG')?.value || 'A+';
+    const qty = parseInt(document.getElementById('reqQty')?.value) || 1;
+    const price = BLOOD_PRICES[bg] || 2500;
+    document.getElementById('prevBG').textContent = bg;
+    document.getElementById('prevPrice').textContent = `₹${price.toLocaleString()}`;
+    document.getElementById('prevTotal').textContent = `₹${(price * qty).toLocaleString()}`;
+}
+
+async function submitRequest() {
+    const body = {
+        hospitalId: user.hospitalId,
+        hospitalName: user.hospitalName,
+        bloodGroup: document.getElementById('reqBG').value,
+        quantity: document.getElementById('reqQty').value,
+        emergencyLevel: selectedEmergency
+    };
+    const res = await apiCall('/requests', 'POST', body);
+    if (res.success) {
+        document.getElementById('reqAlert').innerHTML =
+            `<div class="alert alert-success">✅ Request submitted! ID: <strong>${res.requestId}</strong> | Estimated Cost: <strong>₹${res.estimatedCost?.toLocaleString()}</strong></div>`;
+        showToast(`Request #${res.requestId} submitted!`, 'success');
+    } else {
+        document.getElementById('reqAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+// Payment
+let currentInvoiceNumber = null;
+let currentInvoiceAmount = 0;
+
+function openPayModal(invoiceNumber, amount) {
+    currentInvoiceNumber = invoiceNumber;
+    currentInvoiceAmount = amount;
+    document.getElementById('payInvoiceDetails').innerHTML =
+        `Invoice: <strong>${invoiceNumber}</strong><br>Amount Due: <strong style="color:var(--blood-dark);font-size:1.2rem">₹${amount.toFixed(2)}</strong>`;
+    document.getElementById('payAmount').value = amount.toFixed(2);
+    document.getElementById('payModalAlert').innerHTML = '';
+    openModal('payInvoiceModal');
+}
+
+async function submitPayment() {
+    const amount = parseFloat(document.getElementById('payAmount').value);
+    if (!amount || amount < currentInvoiceAmount) {
+        document.getElementById('payModalAlert').innerHTML = '<div class="alert alert-error">Amount must be at least ₹' + currentInvoiceAmount.toFixed(2) + '</div>';
+        return;
+    }
+    const res = await apiCall(`/invoices/${currentInvoiceNumber}/pay`, 'POST', { amount });
+    if (res.success) {
+        showToast('Payment successful!', 'success');
+        closeModal('payInvoiceModal');
+        loadPayment();
+        loadDashboard();
+    } else {
+        document.getElementById('payModalAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+
+// ============ INVOICE DOWNLOAD ============
+async function downloadInvoicePDF(invoiceNumber) {
+    try {
+        const res = await fetch(`${CONFIG.API_BASE}/invoices/${invoiceNumber}/detail`);
+        const inv = await res.json();
+        if (!inv.found) { showToast('Invoice not found.', 'error'); return; }
+
+        let itemsArr = [];
+        try { itemsArr = JSON.parse(inv.items); } catch(e) {}
+
+        const itemRows = itemsArr.map(it =>
+            `<tr>
+               <td>${it.desc}</td>
+               <td style="text-align:center">${it.qty}</td>
+               <td style="text-align:right">₹${it.price.toFixed(2)}</td>
+               <td style="text-align:right">₹${(it.qty * it.price).toFixed(2)}</td>
+             </tr>`
+        ).join('');
+
+        const paidBg    = inv.status === 'PAID' ? '#EAFAF1' : '#FEF9E7';
+        const paidColor = inv.status === 'PAID' ? '#27AE60' : '#E67E22';
+
+        const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Invoice ${inv.invoiceNumber}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;color:#1a1a2e}
+  h1{color:#C0392B;margin-bottom:4px}
+  .meta{display:flex;justify-content:space-between;margin:20px 0;font-size:0.9rem}
+  table{width:100%;border-collapse:collapse;margin-top:24px}
+  th{background:#1a1a2e;color:white;padding:10px 12px;text-align:left}
+  td{padding:10px 12px;border-bottom:1px solid #eee}
+  .totals{margin-top:16px;text-align:right;font-size:0.95rem}
+  .totals .grand{font-size:1.2rem;font-weight:bold;color:#C0392B;margin-top:6px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:100px;font-size:0.8rem;
+         font-weight:700;background:${paidBg};color:${paidColor};border:1px solid currentColor}
+  @media print{button{display:none}}
+</style></head>
+<body>
+<h1>🩸 Blood Bank Management System</h1>
+<h2 style="color:#555;font-weight:400;margin-top:4px">TAX INVOICE</h2>
+<div class="meta">
+  <div>
+    <strong>Invoice #:</strong> ${inv.invoiceNumber}<br>
+    <strong>Date:</strong> ${inv.invoiceDate}<br>
+    <strong>Status:</strong> <span class="badge">${inv.status}</span>
+  </div>
+  <div style="text-align:right">
+    <strong>Billed To:</strong><br>${inv.hospitalName}
+  </div>
+</div>
+<table>
+  <thead><tr>
+    <th>Description</th><th style="text-align:center">Qty</th>
+    <th style="text-align:right">Unit Price</th><th style="text-align:right">Amount</th>
+  </tr></thead>
+  <tbody>${itemRows}</tbody>
+</table>
+<div class="totals">
+  Subtotal: ₹${inv.subtotal.toFixed(2)}<br>
+  GST (5%): ₹${inv.tax.toFixed(2)}<br>
+  <div class="grand">Total: ₹${inv.totalAmount.toFixed(2)}</div>
+</div>
+<br><br>
+<button onclick="window.print()" style="padding:10px 24px;background:#C0392B;color:white;
+        border:none;border-radius:8px;cursor:pointer;font-size:1rem">
+  🖨 Print / Save as PDF
+</button>
+</body></html>`;
+
+        const blob = new Blob([html], { type: 'text/html' });
+        const url  = URL.createObjectURL(blob);
+        const win  = window.open(url, '_blank');
+        if (!win) {
+            const a = document.createElement('a');
+            a.href = url; a.download = `Invoice_${invoiceNumber}.html`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        showToast(`Invoice ${invoiceNumber} opened!`, 'success');
+    } catch(e) {
+        showToast('Error loading invoice: ' + e.message, 'error');
+    }
+}
+
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+loadDashboard();
+updatePricePreview();
+</script>
+</body>
+</html>

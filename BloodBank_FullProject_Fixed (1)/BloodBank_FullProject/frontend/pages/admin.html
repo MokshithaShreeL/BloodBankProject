@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin — Blood Bank</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* ── REPORTS & EXPORT ── */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .report-btn, .export-btn {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 22px 14px 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            transition: all 0.22s ease;
+            font-family: inherit;
+        }
+        .report-btn:hover {
+            border-color: var(--blood);
+            background: #FFF5F5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(192,57,43,0.12);
+        }
+        .export-btn:hover {
+            border-color: #27AE60;
+            background: #F0FFF4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39,174,96,0.12);
+        }
+        .report-btn .rb-icon, .export-btn .rb-icon { font-size: 28px; }
+        .report-btn .rb-label, .export-btn .rb-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--slate);
+            text-align: center;
+            line-height: 1.3;
+        }
+        .report-btn-complete {
+            background: linear-gradient(135deg,#FFF5F5,white);
+            border-color: var(--blood);
+        }
+        .export-btn-all {
+            background: linear-gradient(135deg,#F0FFF4,white);
+            border-color: #27AE60;
+        }
+
+        /* ── EMERGENCY FILTER BAR ── */
+        .em-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .em-filter-btn {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 100px;
+            padding: 7px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: inherit;
+        }
+        .em-filter-btn:hover { border-color: var(--blood); color: var(--blood); }
+        .em-filter-btn.active[data-level="HIGH"]   { background:#FDEDEC;border-color:#E74C3C;color:#E74C3C; }
+        .em-filter-btn.active[data-level="MEDIUM"] { background:#FEF5E7;border-color:#E67E22;color:#E67E22; }
+        .em-filter-btn.active[data-level="LOW"]    { background:#EAFAF1;border-color:#27AE60;color:#27AE60; }
+
+        /* ── INVOICE DOWNLOAD BUTTON ── */
+        .btn-dl-invoice {
+            background: #EBF5FB;
+            color: #2980B9;
+            border: 1px solid #AED6F1;
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-family: inherit;
+        }
+        .btn-dl-invoice:hover { background: #2980B9; color: white; }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🩸</div>
+            <div class="sidebar-title">Blood Bank System</div>
+            <div class="sidebar-role">Super Admin</div>
+        </div>
+        <div class="sidebar-user">
+            <strong id="sidebarUserName">Super Admin</strong><br>
+            <small style="opacity:0.7">Full Access</small>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-label">Overview</span>
+                <button class="nav-item active" onclick="showPage('dashboard')">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+                <button class="nav-item" onclick="showPage('urgency')">
+                    <span class="nav-icon">🚨</span> Urgency Board
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Inventory</span>
+                <button class="nav-item" onclick="showPage('stock')">
+                    <span class="nav-icon">🧪</span> Blood Stock
+                </button>
+                <button class="nav-item" onclick="showPage('bloodbags')">
+                    <span class="nav-icon">🫙</span> Blood Bags
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">People</span>
+                <button class="nav-item" onclick="showPage('donors')">
+                    <span class="nav-icon">👤</span> Donors
+                </button>
+                <button class="nav-item" onclick="showPage('hospitals')">
+                    <span class="nav-icon">🏥</span> Hospitals
+                </button>
+                <button class="nav-item" onclick="showPage('coordinators')">
+                    <span class="nav-icon">👨‍⚕️</span> Coordinators
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Operations</span>
+                <button class="nav-item" onclick="showPage('requests')">
+                    <span class="nav-icon">📋</span> Blood Requests
+                </button>
+                <button class="nav-item" onclick="showPage('invoices')">
+                    <span class="nav-icon">🧾</span> Invoices
+                </button>
+                <button class="nav-item" onclick="showPage('donations')">
+                    <span class="nav-icon">❤️</span> Donations Log
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Super Admin Tools</span>
+                <button class="nav-item" onclick="showPage('reports')">
+                    <span class="nav-icon">📄</span> Generate Reports
+                </button>
+                <button class="nav-item" onclick="showPage('export')">
+                    <span class="nav-icon">📤</span> Export to Excel
+                </button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="nav-item" onclick="logout()">
+                <span class="nav-icon">🚪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" id="pageTitle">Dashboard</div>
+                <div class="topbar-breadcrumb" id="pageBreadcrumb">Super Admin › Dashboard</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <span id="currentTime" style="font-family:monospace;font-size:0.85rem;color:var(--muted)"></span>
+                <span class="badge badge-primary">Super Admin</span>
+            </div>
+        </div>
+
+        <div class="page-content">
+
+            <!-- ===== DASHBOARD PAGE ===== -->
+            <div id="page-dashboard">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-num" id="st-donors">…</div><div class="stat-label">Total Donors</div></div></div>
+                    <div class="stat-card success"><div class="stat-icon">✅</div><div><div class="stat-num" id="st-eligible">…</div><div class="stat-label">Eligible Donors</div></div></div>
+                    <div class="stat-card info"><div class="stat-icon">🫙</div><div><div class="stat-num" id="st-bags">…</div><div class="stat-label">Available Bags</div></div></div>
+                    <div class="stat-card"><div class="stat-icon">🏥</div><div><div class="stat-num" id="st-hospitals">…</div><div class="stat-label">Hospitals</div></div></div>
+                    <div class="stat-card warning"><div class="stat-icon">⏳</div><div><div class="stat-num" id="st-pending">…</div><div class="stat-label">Pending Requests</div></div></div>
+                    <div class="stat-card success"><div class="stat-icon">💰</div><div><div class="stat-num" id="st-revenue">…</div><div class="stat-label">Total Revenue ₹</div></div></div>
+                    <div class="stat-card danger"><div class="stat-icon">⚠️</div><div><div class="stat-num" id="st-critical">…</div><div class="stat-label">Critical Expiry</div></div></div>
+                    <div class="stat-card warning"><div class="stat-icon">🟡</div><div><div class="stat-num" id="st-warning">…</div><div class="stat-label">Warning Expiry</div></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🧪 Quick Stock Overview</div>
+                        <button class="btn btn-sm btn-primary" onclick="showPage('stock')">Full Stock →</button>
+                    </div>
+                    <div class="card-body"><div class="stock-grid" id="quickStock"></div></div>
+                </div>
+            </div>
+
+            <!-- ===== STOCK PAGE ===== -->
+            <div id="page-stock" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🧪 Blood Stock with Alerts</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="stock-grid" id="fullStock"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BLOOD BAGS PAGE ===== -->
+            <div id="page-bloodbags" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🫙 Blood Bags Inventory</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table id="bagsTable">
+                                <thead><tr>
+                                    <th>Bag ID</th><th>Blood Group</th><th>Donor</th>
+                                    <th>Collection</th><th>Expiry</th><th>Days Left</th>
+                                    <th>Expiry Status</th><th>Status</th><th>Location</th><th>Price</th>
+                                </tr></thead>
+                                <tbody id="bagsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DONORS PAGE ===== -->
+            <div id="page-donors" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h2 style="color:var(--blood-dark)">Donors</h2>
+                    <div style="display:flex;gap:12px;">
+                        <button class="btn btn-primary" onclick="openModal('registerDonorModal')">+ Register Donor</button>
+                        <button class="btn btn-outline" onclick="openModal('donatBloodModal')">❤️ Record Donation</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Name</th><th>Age</th><th>Gender</th>
+                                    <th>Blood Group</th><th>Contact</th><th>City</th>
+                                    <th>Weight</th><th>Eligible</th><th>Last Donation</th>
+                                </tr></thead>
+                                <tbody id="donorsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== HOSPITALS PAGE ===== -->
+            <div id="page-hospitals" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h2 style="color:var(--blood-dark)">Hospitals</h2>
+                    <button class="btn btn-primary" onclick="openModal('addHospitalModal')">+ Add Hospital</button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Name</th><th>Contact</th><th>Coordinator</th>
+                                    <th>Address</th><th>Balance</th>
+                                </tr></thead>
+                                <tbody id="hospitalsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== COORDINATORS PAGE ===== -->
+            <div id="page-coordinators" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h2 style="color:var(--blood-dark)">Blood Bank Coordinators</h2>
+                    <button class="btn btn-primary" onclick="openModal('addCoordinatorModal')">+ Add Coordinator</button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Username</th><th>Name</th><th>Email</th><th>Phone</th><th>Joining Date</th>
+                                </tr></thead>
+                                <tbody id="coordinatorsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== REQUESTS PAGE ===== -->
+            <div id="page-requests" class="hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h2 style="color:var(--blood-dark)">Blood Requests</h2>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Emergency Filter Bar -->
+                        <div class="em-filter-bar">
+                            <span style="font-size:0.85rem;font-weight:600;color:var(--slate)">Filter by Emergency:</span>
+                            <button class="em-filter-btn" data-level="HIGH" onclick="filterByEmergency('HIGH')">🔴 HIGH</button>
+                            <button class="em-filter-btn" data-level="MEDIUM" onclick="filterByEmergency('MEDIUM')">🟠 MEDIUM</button>
+                            <button class="em-filter-btn" data-level="LOW" onclick="filterByEmergency('LOW')">🟢 LOW</button>
+                            <button style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.82rem" onclick="clearEmergencyFilter()">Clear filter ✕</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Hospital</th><th>Blood Group</th><th>Qty</th>
+                                    <th>Emergency</th><th>Time Left</th><th>Status</th>
+                                    <th>Cost</th><th>Invoice</th><th>Actions</th>
+                                </tr></thead>
+                                <tbody id="requestsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== INVOICES PAGE ===== -->
+            <div id="page-invoices" class="hidden">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🧾 All Invoices</div></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Invoice #</th><th>Hospital</th><th>Date</th>
+                                    <th>Subtotal</th><th>Tax</th><th>Total</th><th>Status</th><th>Download</th>
+                                </tr></thead>
+                                <tbody id="invoicesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DONATIONS PAGE ===== -->
+            <div id="page-donations" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">❤️ Donations Log</div>
+                        <div style="display:flex;gap:8px;">
+                            <input type="date" class="form-control" id="donStart" style="width:160px">
+                            <input type="date" class="form-control" id="donEnd" style="width:160px">
+                            <button class="btn btn-sm btn-primary" onclick="filterDonations()">Filter</button>
+                            <button class="btn btn-sm btn-outline" onclick="loadTodayDonations()">Today</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Bag ID</th><th>Blood Group</th><th>Donor</th>
+                                    <th>Collection Date</th><th>Expiry</th><th>Volume (ml)</th><th>Status</th>
+                                </tr></thead>
+                                <tbody id="donationsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== URGENCY PAGE ===== -->
+            <div id="page-urgency" class="hidden">
+                <div class="stats-grid" id="urgencyStats" style="margin-bottom:20px;"></div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🚨 Urgency Dashboard — Pending Requests</div></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Hospital</th><th>Blood Group</th>
+                                    <th>Qty</th><th>Emergency</th><th>Time Left</th><th>Urgency</th>
+                                </tr></thead>
+                                <tbody id="urgencyBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== GENERATE REPORTS PAGE ===== -->
+            <div id="page-reports" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📄 Generate Reports</div>
+                    </div>
+                    <div class="card-body">
+                        <p style="color:var(--muted);margin-bottom:4px;">Download formatted text reports for any module. Reports include headers, column alignment, and summary statistics.</p>
+                        <div class="report-grid">
+                            <button class="report-btn" onclick="generateReport('donors')">
+                                <span class="rb-icon">👥</span>
+                                <span class="rb-label">Donors Report</span>
+                            </button>
+                            <button class="report-btn" onclick="generateReport('hospitals')">
+                                <span class="rb-icon">🏥</span>
+                                <span class="rb-label">Hospitals Report</span>
+                            </button>
+                            <button class="report-btn" onclick="generateReport('bloodbags')">
+                                <span class="rb-icon">🩸</span>
+                                <span class="rb-label">Blood Bags Report</span>
+                            </button>
+                            <button class="report-btn" onclick="generateReport('requests')">
+                                <span class="rb-icon">📋</span>
+                                <span class="rb-label">Requests Report</span>
+                            </button>
+                            <button class="report-btn" onclick="generateReport('stock')">
+                                <span class="rb-icon">📦</span>
+                                <span class="rb-label">Stock Report</span>
+                            </button>
+                            <button class="report-btn report-btn-complete" onclick="generateReport('complete')">
+                                <span class="rb-icon">📊</span>
+                                <span class="rb-label">Complete System Report</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== EXPORT TO EXCEL PAGE ===== -->
+            <div id="page-export" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📤 Export Data to Excel (CSV)</div>
+                    </div>
+                    <div class="card-body">
+                        <p style="color:var(--muted);margin-bottom:4px;">Export data as CSV files — open in Excel for analysis, charting, and reporting.</p>
+                        <div class="report-grid">
+                            <button class="export-btn" onclick="exportData('donors')">
+                                <span class="rb-icon">👥</span>
+                                <span class="rb-label">Export Donors</span>
+                            </button>
+                            <button class="export-btn" onclick="exportData('hospitals')">
+                                <span class="rb-icon">🏥</span>
+                                <span class="rb-label">Export Hospitals</span>
+                            </button>
+                            <button class="export-btn" onclick="exportData('bloodbags')">
+                                <span class="rb-icon">🩸</span>
+                                <span class="rb-label">Export Blood Bags</span>
+                            </button>
+                            <button class="export-btn" onclick="exportData('requests')">
+                                <span class="rb-icon">📋</span>
+                                <span class="rb-label">Export Requests</span>
+                            </button>
+                            <button class="export-btn" onclick="exportData('stock')">
+                                <span class="rb-icon">📦</span>
+                                <span class="rb-label">Export Stock</span>
+                            </button>
+                            <button class="export-btn export-btn-all" onclick="exportAllData()">
+                                <span class="rb-icon">💾</span>
+                                <span class="rb-label">Export All Data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end page-content -->
+    </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Register Donor Modal -->
+<div id="registerDonorModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">👤 Register New Donor</span>
+            <button class="modal-close" onclick="closeModal('registerDonorModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="donorRegAlert"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Full Name *</label><input class="form-control" id="donName" required></div>
+                <div class="form-group"><label>Age *</label><input type="number" class="form-control" id="donAge" min="1" max="120" required></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Gender *</label>
+                    <select class="form-control form-select" id="donGender">
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Blood Group *</label>
+                    <select class="form-control form-select" id="donBG">
+                        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Contact Number *</label><input class="form-control" id="donContact" required></div>
+                <div class="form-group"><label>Weight (kg) *</label><input type="number" class="form-control" id="donWeight" step="0.1" min="1" required></div>
+            </div>
+            <div class="form-group"><label>Address / City *</label><input class="form-control" id="donAddress" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Last Donation Date</label>
+                    <input type="text" class="form-control" id="donLastDate" placeholder="dd-MM-yyyy or NONE">
+                </div>
+                <div class="form-group"><label>Health Issues?</label>
+                    <select class="form-control form-select" id="donHealth"><option value="no">No</option><option value="yes">Yes</option></select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('registerDonorModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="registerDonor()">Register Donor</button>
+        </div>
+    </div>
+</div>
+
+<!-- Record Donation Modal -->
+<div id="donatBloodModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">❤️ Record Blood Donation</span>
+            <button class="modal-close" onclick="closeModal('donatBloodModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="donateAlert"></div>
+            <div class="form-group"><label>Donor ID *</label><input type="number" class="form-control" id="donatDonorId" required></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('donatBloodModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="donatBlood()">Record Donation</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Hospital Modal -->
+<div id="addHospitalModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">🏥 Add New Hospital</span>
+            <button class="modal-close" onclick="closeModal('addHospitalModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="hospitalAlert2"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Hospital Name *</label><input class="form-control" id="hName" required></div>
+                <div class="form-group"><label>Contact *</label><input class="form-control" id="hContact" required></div>
+            </div>
+            <div class="form-group"><label>Full Address *</label><input class="form-control" id="hAddress" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Coordinator Name *</label><input class="form-control" id="hCoordName" required></div>
+                <div class="form-group"><label>Coordinator Contact *</label><input class="form-control" id="hCoordContact" required></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Login Email *</label><input type="email" class="form-control" id="hCoordEmail" required></div>
+                <div class="form-group"><label>Password *</label><input type="password" class="form-control" id="hCoordPass" required></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('addHospitalModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="addHospital()">Add Hospital</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Coordinator Modal -->
+<div id="addCoordinatorModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">👨‍⚕️ Add Coordinator</span>
+            <button class="modal-close" onclick="closeModal('addCoordinatorModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="coordAlert2"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Username *</label><input class="form-control" id="cUsername" required></div>
+                <div class="form-group"><label>Password *</label><input type="password" class="form-control" id="cPassword" required></div>
+            </div>
+            <div class="form-group"><label>Full Name *</label><input class="form-control" id="cName" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Email *</label><input type="email" class="form-control" id="cEmail" required></div>
+                <div class="form-group"><label>Phone *</label><input class="form-control" id="cPhone" required></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('addCoordinatorModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="addCoordinator()">Add Coordinator</button>
+        </div>
+    </div>
+</div>
+
+<!-- Process Request Modal -->
+<div id="processRequestModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">⚙️ Process Blood Request</span>
+            <button class="modal-close" onclick="closeModal('processRequestModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="processAlert"></div>
+            <div id="processDetails" style="background:#fdf6ec;padding:16px;border-radius:8px;margin-bottom:16px;font-size:0.9rem;"></div>
+            <div class="form-group">
+                <label>Action</label>
+                <select class="form-control form-select" id="processAction" onchange="togglePartialUnits()">
+                    <option value="APPROVE_FULL">✅ Approve Full</option>
+                    <option value="APPROVE_PARTIAL">⚡ Approve Partial</option>
+                    <option value="REJECT">❌ Reject</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="partialUnitsGroup">
+                <label>Units to Approve *</label>
+                <input type="number" class="form-control" id="partialUnits" min="1">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('processRequestModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitProcess()">Process</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+// Auth check
+const user = getSession('user');
+if (!user || user.role !== 'ADMIN') window.location.href = '../index.html';
+document.getElementById('sidebarUserName').textContent = user.name;
+
+// Time
+setInterval(() => {
+    document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+// Page routing
+const pages = ['dashboard','stock','bloodbags','donors','hospitals','coordinators',
+                'requests','invoices','donations','urgency','reports','export'];
+const titles = {
+    dashboard:    ['Dashboard',         'Super Admin › Dashboard'],
+    stock:        ['Blood Stock',       'Super Admin › Blood Stock'],
+    bloodbags:    ['Blood Bags',        'Super Admin › Blood Bags Inventory'],
+    donors:       ['Donors',            'Super Admin › Donors'],
+    hospitals:    ['Hospitals',         'Super Admin › Hospitals'],
+    coordinators: ['Coordinators',      'Super Admin › Coordinators'],
+    requests:     ['Blood Requests',    'Super Admin › Blood Requests'],
+    invoices:     ['Invoices',          'Super Admin › Invoices'],
+    donations:    ['Donation Log',      'Super Admin › Donation Log'],
+    urgency:      ['Urgency Board',     'Super Admin › Urgency Board'],
+    reports:      ['Generate Reports',  'Super Admin › Generate Reports'],
+    export:       ['Export to Excel',   'Super Admin › Export to Excel']
+};
+
+function showPage(page) {
+    pages.forEach(p => document.getElementById('page-' + p).classList.add('hidden'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    // Highlight active nav
+    document.querySelectorAll('.nav-item').forEach(n => {
+        const txt = n.textContent.trim().toLowerCase();
+        if ((page === 'dashboard' && txt.includes('dashboard')) ||
+            (page === 'stock' && txt.includes('blood stock')) ||
+            (page === 'bloodbags' && txt.includes('blood bags')) ||
+            (page === 'donors' && txt.includes('donors')) ||
+            (page === 'hospitals' && txt.includes('hospitals')) ||
+            (page === 'coordinators' && txt.includes('coordinators')) ||
+            (page === 'requests' && txt.includes('blood requests')) ||
+            (page === 'invoices' && txt.includes('invoices')) ||
+            (page === 'donations' && txt.includes('donations')) ||
+            (page === 'urgency' && txt.includes('urgency')) ||
+            (page === 'reports' && txt.includes('generate reports')) ||
+            (page === 'export' && txt.includes('export'))) {
+            n.classList.add('active');
+        }
+    });
+    document.getElementById('pageTitle').textContent = titles[page][0];
+    document.getElementById('pageBreadcrumb').textContent = titles[page][1];
+    loadPageData(page);
+}
+
+function loadPageData(page) {
+    if (page === 'dashboard')    loadDashboard();
+    else if (page === 'stock')        loadStock();
+    else if (page === 'bloodbags')    loadBloodBags();
+    else if (page === 'donors')       loadDonors();
+    else if (page === 'hospitals')    loadHospitals();
+    else if (page === 'coordinators') loadCoordinators();
+    else if (page === 'requests')     loadRequests();
+    else if (page === 'invoices')     loadInvoices();
+    else if (page === 'donations')    loadTodayDonations();
+    else if (page === 'urgency')      loadUrgency();
+    // reports & export pages are static — no data load needed
+}
+
+// ============ DATA LOADERS ============
+
+async function loadDashboard() {
+    const s = await apiCall('/stock/dashboard');
+    if (s) {
+        document.getElementById('st-donors').textContent   = s.totalDonors    || 0;
+        document.getElementById('st-eligible').textContent = s.eligibleDonors  || 0;
+        document.getElementById('st-bags').textContent     = s.availableBags   || 0;
+        document.getElementById('st-hospitals').textContent= s.totalHospitals  || 0;
+        document.getElementById('st-pending').textContent  = s.pendingRequests || 0;
+        document.getElementById('st-revenue').textContent  = formatCurrency(s.totalRevenue || 0);
+        document.getElementById('st-critical').textContent = s.criticalExpiry  || 0;
+        document.getElementById('st-warning').textContent  = s.warningExpiry   || 0;
+    }
+    const stockData = await apiCall('/stock');
+    if (stockData && stockData.stock) renderStockGrid(stockData.stock, 'quickStock');
+}
+
+async function loadStock() {
+    const data = await apiCall('/stock');
+    if (data && data.stock) renderStockGrid(data.stock, 'fullStock');
+}
+
+function renderStockGrid(stock, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = stock.map(s => {
+        const cls   = s.status === 'GOOD' ? 'good' : s.status === 'LOW' ? 'low' :
+                      s.status === 'CRITICAL' ? 'critical' : 'out';
+        const color = cls === 'good' ? 'var(--success)' : cls === 'low' ? 'var(--warning)' :
+                      cls === 'critical' ? 'var(--danger)' : '#aaa';
+        return `<div class="stock-item ${cls}">
+            <div class="stock-group">${s.bloodGroup}</div>
+            <div class="stock-units" style="color:${color}">${s.units}</div>
+            <div class="stock-price">₹${s.price.toLocaleString()}/unit</div>
+            <div class="stock-status" style="color:${color}">${s.status}</div>
+        </div>`;
+    }).join('');
+}
+
+async function loadBloodBags() {
+    const bags = await apiCall('/blood-bags');
+    const tbody = document.getElementById('bagsBody');
+    if (!bags || !bags.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">No blood bags found</td></tr>';
+        return;
+    }
+    tbody.innerHTML = bags.sort((a,b) => getDays(a) - getDays(b)).map(b => {
+        const days   = getDays(b);
+        const status = days < 0 ? 'EXPIRED' : days <= 3 ? 'CRITICAL' : days <= 7 ? 'WARNING' : days <= 15 ? 'ATTENTION' : 'GOOD';
+        const cls    = `expiry-${status}`;
+        return `<tr>
+            <td><code>${b.bagId}</code></td>
+            <td><span class="bg-badge">${b.bloodGroup}</span></td>
+            <td>${b.donorName}</td>
+            <td>${b.collectionDate}</td>
+            <td>${b.expiryDate}</td>
+            <td class="${cls}" style="font-family:monospace;font-weight:600">${days}</td>
+            <td class="${cls}">${status}</td>
+            <td><span class="badge ${b.status === 'Available' ? 'badge-success' : 'badge-info'}">${b.status}</span></td>
+            <td>${b.storageLocation}</td>
+            <td>₹${b.sellingPrice?.toLocaleString()}</td>
+        </tr>`;
+    }).join('');
+}
+
+function getDays(bag) {
+    try {
+        const parts = bag.expiryDate.split('-');
+        const d = new Date(parts[2], parts[1]-1, parts[0]);
+        return Math.floor((d - new Date()) / 86400000);
+    } catch(e) { return 0; }
+}
+
+async function loadDonors() {
+    const donors = await apiCall('/donors');
+    const tbody  = document.getElementById('donorsBody');
+    if (!donors || !donors.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">No donors registered</td></tr>';
+        return;
+    }
+    tbody.innerHTML = donors.map(d => `<tr>
+        <td><code>${d.donorId}</code></td><td>${d.name}</td>
+        <td>${d.age}</td><td>${d.gender}</td>
+        <td><span class="bg-badge">${d.bloodGroup}</span></td>
+        <td>${d.contact}</td><td>${d.address}</td><td>${d.weight} kg</td>
+        <td><span class="badge ${d.isEligible ? 'badge-success' : 'badge-muted'}">${d.isEligible ? 'Eligible' : 'Not Eligible'}</span></td>
+        <td>${d.lastDonationDate || '—'}</td>
+    </tr>`).join('');
+}
+
+async function loadHospitals() {
+    const hospitals = await apiCall('/hospitals');
+    const tbody     = document.getElementById('hospitalsBody');
+    if (!hospitals || !hospitals.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px">No hospitals added</td></tr>';
+        return;
+    }
+    // NOTE: coordinatorEmail and coordinatorPassword are NOT shown here (security)
+    tbody.innerHTML = hospitals.map(h => `<tr>
+        <td><code>${h.hospitalId}</code></td>
+        <td>${h.name}</td>
+        <td>${h.contact}</td>
+        <td>${h.coordinatorName}</td>
+        <td>${h.address}</td>
+        <td style="font-family:monospace">₹${h.balance?.toFixed(2) || '0.00'}</td>
+    </tr>`).join('');
+}
+
+async function loadCoordinators() {
+    const coords = await apiCall('/coordinators');
+    const tbody  = document.getElementById('coordinatorsBody');
+    if (!coords || !coords.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px">No coordinators</td></tr>';
+        return;
+    }
+    tbody.innerHTML = coords.map(c => `<tr>
+        <td><code>${c.username}</code></td><td>${c.name}</td>
+        <td>${c.email}</td><td>${c.phone}</td><td>${c.joiningDate}</td>
+    </tr>`).join('');
+}
+
+// ── REQUESTS with emergency filter & invoice download ──
+let _allRequests    = [];
+let _emergencyFilter = null;
+
+async function loadRequests() {
+    const reqs = await apiCall('/requests');
+    _allRequests = reqs || [];
+    _emergencyFilter = null;
+    document.querySelectorAll('.em-filter-btn').forEach(b => b.classList.remove('active'));
+    renderRequestsTable();
+}
+
+function filterByEmergency(level) {
+    _emergencyFilter = (_emergencyFilter === level) ? null : level;
+    document.querySelectorAll('.em-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.level === _emergencyFilter);
+    });
+    renderRequestsTable();
+}
+
+function clearEmergencyFilter() {
+    _emergencyFilter = null;
+    document.querySelectorAll('.em-filter-btn').forEach(b => b.classList.remove('active'));
+    renderRequestsTable();
+}
+
+function renderRequestsTable() {
+    const rows  = _emergencyFilter
+        ? _allRequests.filter(r => r.emergencyLevel === _emergencyFilter)
+        : _allRequests;
+    const tbody = document.getElementById('requestsBody');
+
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">No requests found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+        const statusBadge = r.status === 'Approved'           ? 'badge-success' :
+                            r.status === 'Rejected'           ? 'badge-danger'  :
+                            r.status === 'Partially Approved' ? 'badge-warning' : 'badge-info';
+        const emBadge     = r.emergencyLevel === 'HIGH'   ? 'badge-danger'  :
+                            r.emergencyLevel === 'MEDIUM' ? 'badge-warning' : 'badge-info';
+        const canProcess  = r.status === 'Pending' || r.status === 'Partially Approved';
+
+        // Invoice download button — show only when invoiceNumber exists
+        const invoiceBtn  = r.invoiceNumber
+            ? `<button class="btn-dl-invoice" onclick="downloadInvoicePDF('${r.invoiceNumber}')">⬇ Invoice</button>`
+            : `<span style="color:var(--muted);font-size:0.8rem">—</span>`;
+
+        return `<tr>
+            <td><code>${r.requestId}</code></td>
+            <td>${r.hospitalName}</td>
+            <td><span class="bg-badge">${r.bloodGroup}</span></td>
+            <td>${(r.quantity || 0) + (r.approvedUnits || 0)}</td>
+            <td><span class="badge ${emBadge}">${r.emergencyLevel}</span></td>
+            <td style="font-size:0.8rem">${r.requiredByTime || '—'}</td>
+            <td><span class="badge ${statusBadge}">${r.status}</span></td>
+            <td style="font-family:monospace">₹${(r.totalCost || 0).toFixed(2)}</td>
+            <td>${invoiceBtn}</td>
+            <td>${canProcess
+                ? `<button class="btn btn-sm btn-primary" onclick="openProcessModal(${r.requestId},'${r.bloodGroup}',${r.quantity},'${r.hospitalName}',${r.approvedUnits||0})">Process</button>`
+                : '—'}</td>
+        </tr>`;
+    }).join('');
+}
+
+async function loadInvoices() {
+    const invs  = await apiCall('/invoices');
+    const tbody = document.getElementById('invoicesBody');
+    if (!invs || !invs.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px">No invoices</td></tr>';
+        return;
+    }
+    tbody.innerHTML = invs.map(i => `<tr>
+        <td><code>${i.invoiceNumber}</code></td>
+        <td>${i.hospitalName}</td>
+        <td>${i.invoiceDate}</td>
+        <td>₹${i.subtotal?.toFixed(2)}</td>
+        <td>₹${i.tax?.toFixed(2)}</td>
+        <td style="font-weight:700">₹${i.totalAmount?.toFixed(2)}</td>
+        <td><span class="badge ${i.status === 'PAID' ? 'badge-success' : 'badge-warning'}">${i.status}</span></td>
+        <td><button class="btn-dl-invoice" onclick="downloadInvoicePDF('${i.invoiceNumber}')">⬇ Invoice</button></td>
+    </tr>`).join('');
+}
+
+async function loadTodayDonations() {
+    const bags = await apiCall('/blood-bags/today');
+    renderDonations(bags);
+}
+
+async function filterDonations() {
+    const start = document.getElementById('donStart').value;
+    const end   = document.getElementById('donEnd').value;
+    if (!start || !end) { showToast('Please select both dates', 'warning'); return; }
+    const s = start.split('-').reverse().join('-');
+    const e = end.split('-').reverse().join('-');
+    const bags = await apiCall(`/blood-bags/date-range?startDate=${s}&endDate=${e}`);
+    renderDonations(bags);
+}
+
+function renderDonations(bags) {
+    const tbody = document.getElementById('donationsBody');
+    if (!bags || !bags.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px">No donations found</td></tr>';
+        return;
+    }
+    tbody.innerHTML = bags.map(b => `<tr>
+        <td><code>${b.bagId}</code></td>
+        <td><span class="bg-badge">${b.bloodGroup}</span></td>
+        <td>${b.donorName}</td><td>${b.collectionDate}</td>
+        <td>${b.expiryDate}</td>
+        <td style="font-family:monospace">${b.volume?.toFixed(0)}</td>
+        <td><span class="badge badge-success">${b.status}</span></td>
+    </tr>`).join('');
+}
+
+async function loadUrgency() {
+    const data = await apiCall('/stock/urgency');
+    if (!data) return;
+    document.getElementById('urgencyStats').innerHTML = `
+        <div class="stat-card danger"><div class="stat-icon">🔴</div><div><div class="stat-num">${data.critical}</div><div class="stat-label">Critical (Overdue)</div></div></div>
+        <div class="stat-card danger"><div class="stat-icon">🟠</div><div><div class="stat-num">${data.veryUrgent}</div><div class="stat-label">Very Urgent (&lt;1h)</div></div></div>
+        <div class="stat-card warning"><div class="stat-icon">🟡</div><div><div class="stat-num">${data.urgent}</div><div class="stat-label">Urgent (&lt;3h)</div></div></div>
+        <div class="stat-card success"><div class="stat-icon">🟢</div><div><div class="stat-num">${data.normal}</div><div class="stat-label">Normal</div></div></div>
+    `;
+    const tbody = document.getElementById('urgencyBody');
+    if (!data.requests || !data.requests.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--success)">✓ No pending requests</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.requests.map(r => `<tr>
+        <td><code>${r.requestId}</code></td><td>${r.hospitalName}</td>
+        <td><span class="bg-badge">${r.bloodGroup}</span></td>
+        <td>${r.quantity}</td>
+        <td><span class="badge ${r.emergencyLevel === 'HIGH' ? 'badge-danger' : r.emergencyLevel === 'MEDIUM' ? 'badge-warning' : 'badge-info'}">${r.emergencyLevel}</span></td>
+        <td style="font-size:0.85rem">${r.timeLeft}</td>
+        <td class="urgency-${r.urgency?.toLowerCase()}">${r.urgency?.replace('_',' ')}</td>
+    </tr>`).join('');
+}
+
+// ============ ACTIONS ============
+
+async function registerDonor() {
+    const body = {
+        name: document.getElementById('donName').value,
+        age: document.getElementById('donAge').value,
+        gender: document.getElementById('donGender').value,
+        bloodGroup: document.getElementById('donBG').value,
+        contact: document.getElementById('donContact').value,
+        weight: document.getElementById('donWeight').value,
+        address: document.getElementById('donAddress').value,
+        lastDonationDate: document.getElementById('donLastDate').value || 'NONE',
+        healthIssues: document.getElementById('donHealth').value
+    };
+    const res = await apiCall('/donors/register', 'POST', body);
+    if (res.success) {
+        showToast(`Donor registered! ID: ${res.donorId}. Eligible: ${res.eligible ? 'Yes' : 'No'}`);
+        closeModal('registerDonorModal');
+        loadDonors();
+    } else {
+        document.getElementById('donorRegAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+async function donatBlood() {
+    const id  = document.getElementById('donatDonorId').value;
+    const res = await apiCall(`/donors/${id}/donate`, 'POST');
+    if (res.success) {
+        showToast(`Blood donated! Bag: ${res.bagId}, Group: ${res.bloodGroup}`);
+        closeModal('donatBloodModal');
+    } else {
+        document.getElementById('donateAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+async function addHospital() {
+    const body = {
+        name: document.getElementById('hName').value,
+        contact: document.getElementById('hContact').value,
+        address: document.getElementById('hAddress').value,
+        coordinatorName: document.getElementById('hCoordName').value,
+        coordinatorContact: document.getElementById('hCoordContact').value,
+        coordinatorEmail: document.getElementById('hCoordEmail').value,
+        coordinatorPassword: document.getElementById('hCoordPass').value
+    };
+    const res = await apiCall('/hospitals', 'POST', body);
+    if (res.success) {
+        showToast(`Hospital added! ID: ${res.hospitalId}`);
+        closeModal('addHospitalModal');
+        loadHospitals();
+    } else {
+        document.getElementById('hospitalAlert2').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+async function addCoordinator() {
+    const body = {
+        username: document.getElementById('cUsername').value,
+        password: document.getElementById('cPassword').value,
+        name: document.getElementById('cName').value,
+        email: document.getElementById('cEmail').value,
+        phone: document.getElementById('cPhone').value
+    };
+    const res = await apiCall('/coordinators', 'POST', body);
+    if (res.success) {
+        showToast('Coordinator added successfully!');
+        closeModal('addCoordinatorModal');
+        loadCoordinators();
+    } else {
+        document.getElementById('coordAlert2').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+let currentProcessRequestId = null;
+
+function openProcessModal(reqId, bloodGroup, qty, hospital, approved) {
+    currentProcessRequestId = reqId;
+    document.getElementById('processDetails').innerHTML = `
+        <strong>Request #${reqId}</strong><br>
+        Hospital: ${hospital}<br>
+        Blood Group: <span class="bg-badge">${bloodGroup}</span><br>
+        Remaining Qty: <strong>${qty} units</strong> | Already Approved: ${approved}
+    `;
+    document.getElementById('processAlert').innerHTML = '';
+    openModal('processRequestModal');
+}
+
+function togglePartialUnits() {
+    const action = document.getElementById('processAction').value;
+    document.getElementById('partialUnitsGroup').classList.toggle('hidden', action !== 'APPROVE_PARTIAL');
+}
+
+async function submitProcess() {
+    const action = document.getElementById('processAction').value;
+    const body   = { action };
+    if (action === 'APPROVE_PARTIAL') {
+        const u = document.getElementById('partialUnits').value;
+        if (!u || u < 1) {
+            document.getElementById('processAlert').innerHTML = '<div class="alert alert-error">Enter valid units</div>';
+            return;
+        }
+        body.units = parseInt(u);
+    }
+    const res = await apiCall(`/requests/${currentProcessRequestId}/process`, 'POST', body);
+    if (res.success) {
+        showToast(`Request processed! ${res.approvedUnits || 0} units approved. Cost: ₹${(res.totalCost || 0).toFixed(2)}`);
+        closeModal('processRequestModal');
+        loadRequests();
+    } else {
+        document.getElementById('processAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+// ============ REPORTS ============
+
+async function generateReport(type) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/reports/${type}`);
+        if (!response.ok) throw new Error('Failed to generate report');
+        const blob  = await response.blob();
+        const names = {
+            donors:   'DonorsReport.txt',    hospitals: 'HospitalsReport.txt',
+            bloodbags:'BloodBagsReport.txt', requests:  'RequestsReport.txt',
+            stock:    'StockReport.txt',     complete:  'CompleteReport.txt'
+        };
+        triggerDownload(blob, names[type] || (type + '_report.txt'));
+        showToast(`${names[type] || type} downloaded!`);
+    } catch (e) {
+        showToast('Error generating report: ' + e.message, 'error');
+    }
+}
+
+// ============ CSV EXPORT ============
+
+async function exportData(type) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/export/${type}`);
+        if (!response.ok) throw new Error('Failed to export data');
+        const blob  = await response.blob();
+        const names = {
+            donors:   'Donors_Export.csv',    hospitals: 'Hospitals_Export.csv',
+            bloodbags:'BloodBags_Export.csv', requests:  'Requests_Export.csv',
+            stock:    'Stock_Export.csv'
+        };
+        triggerDownload(blob, names[type] || (type + '_export.csv'));
+        showToast(`${names[type] || type} exported!`);
+    } catch (e) {
+        showToast('Error exporting data: ' + e.message, 'error');
+    }
+}
+
+async function exportAllData() {
+    const types = ['donors','hospitals','bloodbags','requests','stock'];
+    showToast('Exporting all data files…');
+    for (const t of types) {
+        await exportData(t);
+        await new Promise(r => setTimeout(r, 350));
+    }
+}
+
+// ============ INVOICE DOWNLOAD ============
+
+async function downloadInvoicePDF(invoiceNumber) {
+    try {
+        const res = await fetch(`${CONFIG.API_BASE}/invoices/${invoiceNumber}/detail`);
+        const inv = await res.json();
+        if (!inv.found) { showToast('Invoice not found.', 'error'); return; }
+
+        let itemsArr = [];
+        try { itemsArr = JSON.parse(inv.items); } catch(e) {}
+
+        const itemRows = itemsArr.map(it =>
+            `<tr>
+               <td>${it.desc}</td>
+               <td style="text-align:center">${it.qty}</td>
+               <td style="text-align:right">₹${it.price.toFixed(2)}</td>
+               <td style="text-align:right">₹${(it.qty * it.price).toFixed(2)}</td>
+             </tr>`
+        ).join('');
+
+        const paidBg   = inv.status === 'PAID' ? '#EAFAF1' : '#FEF9E7';
+        const paidColor= inv.status === 'PAID' ? '#27AE60' : '#E67E22';
+
+        const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Invoice ${inv.invoiceNumber}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;color:#1a1a2e}
+  h1{color:#C0392B;margin-bottom:4px}
+  .meta{display:flex;justify-content:space-between;margin:20px 0;font-size:0.9rem}
+  table{width:100%;border-collapse:collapse;margin-top:24px}
+  th{background:#1a1a2e;color:white;padding:10px 12px;text-align:left}
+  td{padding:10px 12px;border-bottom:1px solid #eee}
+  .totals{margin-top:16px;text-align:right;font-size:0.95rem}
+  .totals .grand{font-size:1.2rem;font-weight:bold;color:#C0392B;margin-top:6px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:100px;font-size:0.8rem;
+         font-weight:700;background:${paidBg};color:${paidColor};border:1px solid currentColor}
+  @media print{button{display:none}}
+</style></head>
+<body>
+<h1>🩸 Blood Bank Management System</h1>
+<h2 style="color:#555;font-weight:400;margin-top:4px">TAX INVOICE</h2>
+<div class="meta">
+  <div>
+    <strong>Invoice #:</strong> ${inv.invoiceNumber}<br>
+    <strong>Date:</strong> ${inv.invoiceDate}<br>
+    <strong>Status:</strong> <span class="badge">${inv.status}</span>
+  </div>
+  <div style="text-align:right">
+    <strong>Billed To:</strong><br>${inv.hospitalName}
+  </div>
+</div>
+<table>
+  <thead><tr>
+    <th>Description</th><th style="text-align:center">Qty</th>
+    <th style="text-align:right">Unit Price</th><th style="text-align:right">Amount</th>
+  </tr></thead>
+  <tbody>${itemRows}</tbody>
+</table>
+<div class="totals">
+  Subtotal: ₹${inv.subtotal.toFixed(2)}<br>
+  GST (5%): ₹${inv.tax.toFixed(2)}<br>
+  <div class="grand">Total: ₹${inv.totalAmount.toFixed(2)}</div>
+</div>
+<br><br>
+<button onclick="window.print()" style="padding:10px 24px;background:#C0392B;color:white;
+        border:none;border-radius:8px;cursor:pointer;font-size:1rem">
+  🖨 Print / Save as PDF
+</button>
+</body></html>`;
+
+        const blob = new Blob([html], { type: 'text/html' });
+        const url  = URL.createObjectURL(blob);
+        const win  = window.open(url, '_blank');
+        if (!win) triggerDownload(blob, `Invoice_${invoiceNumber}.html`);
+    } catch(e) {
+        showToast('Error loading invoice: ' + e.message, 'error');
+    }
+}
+
+// ============ HELPERS ============
+
+function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function formatCurrency(n) {
+    if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if (n >= 1000)    return (n/1000).toFixed(1) + 'K';
+    return n.toFixed(0);
+}
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+// Load initial page
+loadDashboard();
+</script>
+</body>
+</html>

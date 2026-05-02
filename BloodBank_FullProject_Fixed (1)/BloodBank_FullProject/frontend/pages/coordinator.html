@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinator — Blood Bank</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🩸</div>
+            <div class="sidebar-title">Blood Bank System</div>
+            <div class="sidebar-role">Coordinator</div>
+        </div>
+        <div class="sidebar-user">
+            <strong id="sidebarUserName">Coordinator</strong><br>
+            <small style="opacity:0.7">Blood Bank Staff</small>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-label">Overview</span>
+                <button class="nav-item active" onclick="showPage('dashboard')">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Donors</span>
+                <button class="nav-item" onclick="showPage('donors')">
+                    <span class="nav-icon">👤</span> All Donors
+                </button>
+                <button class="nav-item" onclick="showPage('register')">
+                    <span class="nav-icon">➕</span> Register Donor
+                </button>
+                <button class="nav-item" onclick="showPage('donate')">
+                    <span class="nav-icon">❤️</span> Record Donation
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Inventory</span>
+                <button class="nav-item" onclick="showPage('stock')">
+                    <span class="nav-icon">🧪</span> Blood Stock
+                </button>
+                <button class="nav-item" onclick="showPage('bloodbags')">
+                    <span class="nav-icon">🫙</span> Blood Bags
+                </button>
+            </div>
+            <div class="nav-section">
+                <span class="nav-section-label">Reports</span>
+                <button class="nav-item" onclick="showPage('today')">
+                    <span class="nav-icon">📅</span> Today's Donations
+                </button>
+                <button class="nav-item" onclick="showPage('daterange')">
+                    <span class="nav-icon">📆</span> Date Range Report
+                </button>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="nav-item" onclick="logout()">
+                <span class="nav-icon">🚪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" id="pageTitle">Dashboard</div>
+                <div class="topbar-breadcrumb" id="pageBreadcrumb">Coordinator › Dashboard</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <span id="currentTime" style="font-family:monospace;font-size:0.85rem;color:var(--muted)"></span>
+                <span class="badge badge-info">Coordinator</span>
+            </div>
+        </div>
+
+        <div class="page-content">
+
+            <!-- DASHBOARD -->
+            <div id="page-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon">👤</div><div><div class="stat-num" id="st-donors">…</div><div class="stat-label">Total Donors</div></div></div>
+                    <div class="stat-card success"><div class="stat-icon">✅</div><div><div class="stat-num" id="st-eligible">…</div><div class="stat-label">Eligible Donors</div></div></div>
+                    <div class="stat-card info"><div class="stat-icon">🫙</div><div><div class="stat-num" id="st-bags">…</div><div class="stat-label">Available Bags</div></div></div>
+                    <div class="stat-card warning"><div class="stat-icon">⚠️</div><div><div class="stat-num" id="st-critical">…</div><div class="stat-label">Critical Expiry</div></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🧪 Blood Stock Overview</div>
+                    </div>
+                    <div class="card-body"><div class="stock-grid" id="dashStock"></div></div>
+                </div>
+            </div>
+
+            <!-- DONORS LIST -->
+            <div id="page-donors" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">👤 All Donors</div>
+                        <button class="btn btn-sm btn-primary" onclick="showPage('register')">+ Register New</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>ID</th><th>Name</th><th>Age</th><th>Blood Group</th>
+                                    <th>Contact</th><th>Weight</th><th>Eligible</th><th>Last Donation</th>
+                                    <th>Action</th>
+                                </tr></thead>
+                                <tbody id="donorsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REGISTER DONOR FORM -->
+            <div id="page-register" class="hidden">
+                <div class="card" style="max-width:700px;margin:0 auto;">
+                    <div class="card-header"><div class="card-title">➕ Register New Donor</div></div>
+                    <div class="card-body">
+                        <div id="regAlert"></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Full Name *</label><input class="form-control" id="rName" required></div>
+                            <div class="form-group"><label>Age *</label><input type="number" class="form-control" id="rAge" min="1" max="120" required></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Gender *</label>
+                                <select class="form-control form-select" id="rGender">
+                                    <option>Male</option><option>Female</option><option>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label>Blood Group *</label>
+                                <select class="form-control form-select" id="rBG">
+                                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                    <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Contact Number *</label><input class="form-control" id="rContact" required></div>
+                            <div class="form-group"><label>Weight (kg) *</label><input type="number" class="form-control" id="rWeight" step="0.1" min="1" required></div>
+                        </div>
+                        <div class="form-group"><label>Address / City *</label><input class="form-control" id="rAddress" required></div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Last Donation Date</label>
+                                <input type="text" class="form-control" id="rLastDate" placeholder="dd-MM-yyyy or NONE">
+                            </div>
+                            <div class="form-group">
+                                <label>Health Issues?</label>
+                                <select class="form-control form-select" id="rHealth">
+                                    <option value="no">No</option><option value="yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:12px;margin-top:8px;">
+                            <button class="btn btn-primary" onclick="registerDonorInline()">✅ Register Donor</button>
+                            <button class="btn btn-outline" onclick="clearRegForm()">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECORD DONATION FORM -->
+            <div id="page-donate" class="hidden">
+                <div class="card" style="max-width:500px;margin:0 auto;">
+                    <div class="card-header"><div class="card-title">❤️ Record Blood Donation</div></div>
+                    <div class="card-body">
+                        <div id="donateAlert"></div>
+                        <div class="form-group">
+                            <label>Donor ID *</label>
+                            <input type="number" class="form-control" id="donateDonorId" placeholder="Enter Donor ID">
+                        </div>
+                        <div id="donorPreview" style="display:none;background:#fdf6ec;padding:16px;border-radius:8px;margin-bottom:16px;"></div>
+                        <div style="display:flex;gap:12px;">
+                            <button class="btn btn-outline" onclick="previewDonor()">🔍 Lookup Donor</button>
+                            <button class="btn btn-primary" onclick="donatBloodInline()">❤️ Record Donation</button>
+                        </div>
+                        <div id="donateResult" style="margin-top:16px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCK -->
+            <div id="page-stock" class="hidden">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🧪 Blood Stock Summary</div></div>
+                    <div class="card-body"><div class="stock-grid" id="coordStock"></div></div>
+                </div>
+            </div>
+
+            <!-- BLOOD BAGS -->
+            <div id="page-bloodbags" class="hidden">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">🫙 Blood Bags Inventory</div></div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Bag ID</th><th>Blood Group</th><th>Donor</th>
+                                    <th>Collection</th><th>Expiry</th><th>Days Left</th>
+                                    <th>Expiry Status</th><th>Bag Status</th><th>Price</th>
+                                </tr></thead>
+                                <tbody id="coordBagsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TODAY'S DONATIONS -->
+            <div id="page-today" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📅 Today's Donations</div>
+                        <button class="btn btn-sm btn-outline" onclick="loadToday()">🔄 Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="todaySummary" style="margin-bottom:16px;"></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Bag ID</th><th>Blood Group</th><th>Donor</th>
+                                    <th>Volume (ml)</th><th>Expiry Date</th><th>Location</th>
+                                </tr></thead>
+                                <tbody id="todayBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DATE RANGE REPORT -->
+            <div id="page-daterange" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📆 Donations by Date Range</div>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:flex-end;">
+                            <div class="form-group" style="margin:0">
+                                <label>Start Date</label>
+                                <input type="date" class="form-control" id="rangeStart">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>End Date</label>
+                                <input type="date" class="form-control" id="rangeEnd">
+                            </div>
+                            <button class="btn btn-primary" onclick="loadDateRange()">🔍 Search</button>
+                        </div>
+                        <div id="rangeSummary" style="margin-bottom:12px;"></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr>
+                                    <th>Bag ID</th><th>Blood Group</th><th>Donor</th>
+                                    <th>Collection Date</th><th>Volume (ml)</th><th>Status</th>
+                                </tr></thead>
+                                <tbody id="rangeBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+const user = getSession('user');
+if (!user || user.role !== 'COORDINATOR') window.location.href = '../index.html';
+document.getElementById('sidebarUserName').textContent = user.name;
+
+setInterval(() => { document.getElementById('currentTime').textContent = new Date().toLocaleTimeString(); }, 1000);
+
+const pages = ['dashboard','donors','register','donate','stock','bloodbags','today','daterange'];
+const titles = {
+    dashboard: 'Dashboard', donors: 'All Donors', register: 'Register Donor',
+    donate: 'Record Donation', stock: 'Blood Stock', bloodbags: 'Blood Bags',
+    today: "Today's Donations", daterange: 'Date Range Report'
+};
+
+function showPage(page) {
+    pages.forEach(p => document.getElementById('page-' + p).classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('pageTitle').textContent = titles[page];
+    document.getElementById('pageBreadcrumb').textContent = 'Coordinator › ' + titles[page];
+    if (page === 'dashboard') loadDashboard();
+    else if (page === 'donors') loadDonors();
+    else if (page === 'stock') loadStock();
+    else if (page === 'bloodbags') loadBloodBags();
+    else if (page === 'today') loadToday();
+}
+
+async function loadDashboard() {
+    const s = await apiCall('/stock/dashboard');
+    if (s) {
+        document.getElementById('st-donors').textContent = s.totalDonors || 0;
+        document.getElementById('st-eligible').textContent = s.eligibleDonors || 0;
+        document.getElementById('st-bags').textContent = s.availableBags || 0;
+        document.getElementById('st-critical').textContent = s.criticalExpiry || 0;
+    }
+    const stockData = await apiCall('/stock');
+    if (stockData && stockData.stock) renderStockGrid(stockData.stock, 'dashStock');
+}
+
+function renderStockGrid(stock, containerId) {
+    const c = document.getElementById(containerId);
+    c.innerHTML = stock.map(s => {
+        const cls = s.status === 'GOOD' ? 'good' : s.status === 'LOW' ? 'low' : s.status === 'CRITICAL' ? 'critical' : 'out';
+        const color = cls === 'good' ? 'var(--success)' : cls === 'low' ? 'var(--warning)' : cls === 'critical' ? 'var(--danger)' : '#aaa';
+        return `<div class="stock-item ${cls}">
+            <div class="stock-group">${s.bloodGroup}</div>
+            <div class="stock-units" style="color:${color}">${s.units}</div>
+            <div class="stock-price">₹${s.price.toLocaleString()}/unit</div>
+            <div class="stock-status" style="color:${color}">${s.status}</div>
+        </div>`;
+    }).join('');
+}
+
+async function loadDonors() {
+    const donors = await apiCall('/donors');
+    const tbody = document.getElementById('donorsBody');
+    if (!donors || !donors.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">No donors registered</td></tr>'; return; }
+    tbody.innerHTML = donors.map(d => `<tr>
+        <td><code>${d.donorId}</code></td><td>${d.name}</td><td>${d.age}</td>
+        <td><span class="bg-badge">${d.bloodGroup}</span></td>
+        <td>${d.contact}</td><td>${d.weight} kg</td>
+        <td><span class="badge ${d.isEligible ? 'badge-success' : 'badge-muted'}">${d.isEligible ? 'Eligible' : 'Not Eligible'}</span></td>
+        <td>${d.lastDonationDate || '—'}</td>
+        <td>${d.isEligible ? `<button class="btn btn-sm btn-primary" onclick="quickDonate(${d.donorId})">Donate</button>` : '—'}</td>
+    </tr>`).join('');
+}
+
+async function quickDonate(donorId) {
+    if (!confirm(`Record blood donation for Donor ID ${donorId}?`)) return;
+    const res = await apiCall(`/donors/${donorId}/donate`, 'POST');
+    if (res.success) {
+        showToast(`Donation recorded! Bag: ${res.bagId}`, 'success');
+        loadDonors();
+    } else {
+        showToast(res.message, 'error');
+    }
+}
+
+async function loadStock() {
+    const data = await apiCall('/stock');
+    if (data && data.stock) renderStockGrid(data.stock, 'coordStock');
+}
+
+async function loadBloodBags() {
+    const bags = await apiCall('/blood-bags');
+    const tbody = document.getElementById('coordBagsBody');
+    if (!bags || !bags.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px">No blood bags</td></tr>'; return; }
+    tbody.innerHTML = bags.sort((a,b) => getDays(a) - getDays(b)).map(b => {
+        const days = getDays(b);
+        const status = days < 0 ? 'EXPIRED' : days <= 3 ? 'CRITICAL' : days <= 7 ? 'WARNING' : days <= 15 ? 'ATTENTION' : 'GOOD';
+        return `<tr>
+            <td><code>${b.bagId}</code></td>
+            <td><span class="bg-badge">${b.bloodGroup}</span></td>
+            <td>${b.donorName}</td>
+            <td>${b.collectionDate}</td><td>${b.expiryDate}</td>
+            <td class="expiry-${status}" style="font-family:monospace;font-weight:600">${days}</td>
+            <td class="expiry-${status}">${status}</td>
+            <td><span class="badge ${b.status === 'Available' ? 'badge-success' : 'badge-info'}">${b.status}</span></td>
+            <td>₹${b.sellingPrice?.toLocaleString()}</td>
+        </tr>`;
+    }).join('');
+}
+
+function getDays(bag) {
+    try {
+        const parts = bag.expiryDate.split('-');
+        const d = new Date(parts[2], parts[1]-1, parts[0]);
+        return Math.floor((d - new Date()) / 86400000);
+    } catch(e) { return 0; }
+}
+
+async function loadToday() {
+    const bags = await apiCall('/blood-bags/today');
+    const tbody = document.getElementById('todayBody');
+    const today = new Date().toLocaleDateString('en-GB');
+    if (!bags || !bags.length) {
+        document.getElementById('todaySummary').innerHTML = `<div class="alert alert-info">No donations recorded today (${today})</div>`;
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px">No donations today</td></tr>';
+        return;
+    }
+    const totalVol = bags.reduce((s,b) => s + (b.volume || 0), 0);
+    const groups = {};
+    bags.forEach(b => groups[b.bloodGroup] = (groups[b.bloodGroup] || 0) + 1);
+    document.getElementById('todaySummary').innerHTML = `
+        <div class="alert alert-success">
+            ✅ <strong>${bags.length} donation(s)</strong> today | Total: <strong>${totalVol.toFixed(0)} ml</strong> |
+            Groups: ${Object.entries(groups).map(([k,v]) => `${k}×${v}`).join(', ')}
+        </div>`;
+    tbody.innerHTML = bags.map(b => `<tr>
+        <td><code>${b.bagId}</code></td>
+        <td><span class="bg-badge">${b.bloodGroup}</span></td>
+        <td>${b.donorName}</td>
+        <td style="font-family:monospace">${b.volume?.toFixed(0)}</td>
+        <td>${b.expiryDate}</td>
+        <td>${b.storageLocation}</td>
+    </tr>`).join('');
+}
+
+async function loadDateRange() {
+    const start = document.getElementById('rangeStart').value;
+    const end = document.getElementById('rangeEnd').value;
+    if (!start || !end) { showToast('Please select both dates', 'warning'); return; }
+    const s = start.split('-').reverse().join('-');
+    const e = end.split('-').reverse().join('-');
+    const bags = await apiCall(`/blood-bags/date-range?startDate=${s}&endDate=${e}`);
+    const tbody = document.getElementById('rangeBody');
+    if (!bags || !bags.length) {
+        document.getElementById('rangeSummary').innerHTML = '<div class="alert alert-warning">No donations in this date range</div>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px">No results</td></tr>';
+        return;
+    }
+    const totalVol = bags.reduce((s,b) => s + (b.volume || 0), 0);
+    document.getElementById('rangeSummary').innerHTML =
+        `<div class="alert alert-success">Found <strong>${bags.length} donation(s)</strong> | Total Volume: <strong>${totalVol.toFixed(0)} ml</strong></div>`;
+    tbody.innerHTML = bags.map(b => `<tr>
+        <td><code>${b.bagId}</code></td>
+        <td><span class="bg-badge">${b.bloodGroup}</span></td>
+        <td>${b.donorName}</td><td>${b.collectionDate}</td>
+        <td style="font-family:monospace">${b.volume?.toFixed(0)}</td>
+        <td><span class="badge badge-success">${b.status}</span></td>
+    </tr>`).join('');
+}
+
+async function registerDonorInline() {
+    const body = {
+        name: document.getElementById('rName').value,
+        age: document.getElementById('rAge').value,
+        gender: document.getElementById('rGender').value,
+        bloodGroup: document.getElementById('rBG').value,
+        contact: document.getElementById('rContact').value,
+        weight: document.getElementById('rWeight').value,
+        address: document.getElementById('rAddress').value,
+        lastDonationDate: document.getElementById('rLastDate').value || 'NONE',
+        healthIssues: document.getElementById('rHealth').value
+    };
+    if (!body.name || !body.age || !body.contact || !body.weight || !body.address) {
+        document.getElementById('regAlert').innerHTML = '<div class="alert alert-error">Please fill all required fields</div>';
+        return;
+    }
+    const res = await apiCall('/donors/register', 'POST', body);
+    if (res.success) {
+        document.getElementById('regAlert').innerHTML =
+            `<div class="alert alert-success">✅ Donor registered! ID: <strong>${res.donorId}</strong> | Eligible: <strong>${res.eligible ? 'Yes ✓' : 'No ✗'}</strong></div>`;
+        clearRegForm();
+    } else {
+        document.getElementById('regAlert').innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+function clearRegForm() {
+    ['rName','rAge','rContact','rWeight','rAddress','rLastDate'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function previewDonor() {
+    const id = document.getElementById('donateDonorId').value;
+    if (!id) { showToast('Enter Donor ID', 'warning'); return; }
+    const donors = await apiCall('/donors');
+    const donor = donors.find(d => d.donorId == id);
+    const preview = document.getElementById('donorPreview');
+    if (!donor) { preview.style.display = 'none'; showToast('Donor not found', 'error'); return; }
+    preview.style.display = 'block';
+    preview.innerHTML = `
+        <strong>${donor.name}</strong> | <span class="bg-badge">${donor.bloodGroup}</span><br>
+        Age: ${donor.age} | Weight: ${donor.weight}kg | Contact: ${donor.contact}<br>
+        Eligible: <span class="badge ${donor.isEligible ? 'badge-success' : 'badge-danger'}">${donor.isEligible ? 'YES — Can Donate' : 'NO — Cannot Donate'}</span>
+        ${donor.lastDonationDate ? `<br>Last Donation: ${donor.lastDonationDate}` : ''}
+    `;
+}
+
+async function donatBloodInline() {
+    const id = document.getElementById('donateDonorId').value;
+    if (!id) { showToast('Enter Donor ID', 'warning'); return; }
+    const res = await apiCall(`/donors/${id}/donate`, 'POST');
+    const resultDiv = document.getElementById('donateResult');
+    if (res.success) {
+        resultDiv.innerHTML = `
+            <div class="alert alert-success">
+                ✅ <strong>Donation Recorded!</strong><br>
+                Bag ID: <code>${res.bagId}</code> | Blood Group: <span class="bg-badge">${res.bloodGroup}</span><br>
+                Volume: ${res.volume?.toFixed(0)} ml | Expiry: ${res.expiryDate}<br>
+                Location: ${res.storageLocation} | Price: ₹${res.sellingPrice?.toLocaleString()}
+            </div>`;
+        showToast('Donation recorded successfully!', 'success');
+        document.getElementById('donateDonorId').value = '';
+        document.getElementById('donorPreview').style.display = 'none';
+    } else {
+        resultDiv.innerHTML = `<div class="alert alert-error">${res.message}</div>`;
+    }
+}
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+loadDashboard();
+</script>
+</body>
+</html>

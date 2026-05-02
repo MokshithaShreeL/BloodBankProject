@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "Blood Bank Management System API",
+    "description": "Complete API collection for Blood Bank Management System running on port 8070",
+    "_postman_id": "bloodbank-api-v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8070/api", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"superadmin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/admin/login", "host": ["{{baseUrl}}"], "path": ["auth", "admin", "login"] }
+          }
+        },
+        {
+          "name": "Coordinator Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"coordinator\",\n  \"password\": \"coord123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/coordinator/login", "host": ["{{baseUrl}}"], "path": ["auth", "coordinator", "login"] }
+          }
+        },
+        {
+          "name": "Hospital Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospitalId\": 1,\n  \"email\": \"hospital@bloodbank.com\",\n  \"password\": \"hospital123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/hospital/login", "host": ["{{baseUrl}}"], "path": ["auth", "hospital", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Donors",
+      "item": [
+        {
+          "name": "Register Donor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Kumar\",\n  \"age\": 28,\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"contact\": \"9876543001\",\n  \"address\": \"Chennai\",\n  \"weight\": 68.5,\n  \"lastDonationDate\": \"NONE\",\n  \"healthIssues\": \"no\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/donors/register", "host": ["{{baseUrl}}"], "path": ["donors", "register"] }
+          }
+        },
+        {
+          "name": "Get All Donors",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/donors", "host": ["{{baseUrl}}"], "path": ["donors"] }
+          }
+        },
+        {
+          "name": "Record Blood Donation",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/donors/1001/donate", "host": ["{{baseUrl}}"], "path": ["donors", "1001", "donate"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Hospitals",
+      "item": [
+        {
+          "name": "Add Hospital",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Apollo Hospital\",\n  \"contact\": \"9876500001\",\n  \"address\": \"Anna Nagar, Chennai\",\n  \"coordinatorName\": \"Dr. Priya\",\n  \"coordinatorContact\": \"9876500002\",\n  \"coordinatorEmail\": \"apollo@hospital.com\",\n  \"coordinatorPassword\": \"apollo123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/hospitals", "host": ["{{baseUrl}}"], "path": ["hospitals"] }
+          }
+        },
+        {
+          "name": "Get All Hospitals",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/hospitals", "host": ["{{baseUrl}}"], "path": ["hospitals"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍⚕️ Coordinators",
+      "item": [
+        {
+          "name": "Add Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"coord2\",\n  \"password\": \"pass123\",\n  \"name\": \"Dr. Meena\",\n  \"email\": \"meena@bloodbank.com\",\n  \"phone\": \"9876512345\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/coordinators", "host": ["{{baseUrl}}"], "path": ["coordinators"] }
+          }
+        },
+        {
+          "name": "Get All Coordinators",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/coordinators", "host": ["{{baseUrl}}"], "path": ["coordinators"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🫙 Blood Bags",
+      "item": [
+        {
+          "name": "Get All Blood Bags",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/blood-bags", "host": ["{{baseUrl}}"], "path": ["blood-bags"] }
+          }
+        },
+        {
+          "name": "Get Today's Donations",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/blood-bags/today", "host": ["{{baseUrl}}"], "path": ["blood-bags", "today"] }
+          }
+        },
+        {
+          "name": "Get Donations by Date Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/blood-bags/date-range?startDate=01-01-2025&endDate=31-12-2025",
+              "host": ["{{baseUrl}}"],
+              "path": ["blood-bags", "date-range"],
+              "query": [
+                { "key": "startDate", "value": "01-01-2025" },
+                { "key": "endDate", "value": "31-12-2025" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Stock",
+      "item": [
+        {
+          "name": "Get Blood Stock",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/stock", "host": ["{{baseUrl}}"], "path": ["stock"] }
+          }
+        },
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/stock/dashboard", "host": ["{{baseUrl}}"], "path": ["stock", "dashboard"] }
+          }
+        },
+        {
+          "name": "Urgency Dashboard",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/stock/urgency", "host": ["{{baseUrl}}"], "path": ["stock", "urgency"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Blood Requests",
+      "item": [
+        {
+          "name": "Create Blood Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospitalId\": 1,\n  \"hospitalName\": \"City Hospital\",\n  \"bloodGroup\": \"A+\",\n  \"quantity\": 3,\n  \"emergencyLevel\": \"HIGH\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/requests", "host": ["{{baseUrl}}"], "path": ["requests"] }
+          }
+        },
+        {
+          "name": "Get All Requests",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/requests", "host": ["{{baseUrl}}"], "path": ["requests"] }
+          }
+        },
+        {
+          "name": "Get Requests by Hospital",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/requests/hospital/1", "host": ["{{baseUrl}}"], "path": ["requests", "hospital", "1"] }
+          }
+        },
+        {
+          "name": "Process Request - Approve Full",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE_FULL\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/requests/2001/process", "host": ["{{baseUrl}}"], "path": ["requests", "2001", "process"] }
+          }
+        },
+        {
+          "name": "Process Request - Approve Partial",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE_PARTIAL\",\n  \"units\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/requests/2001/process", "host": ["{{baseUrl}}"], "path": ["requests", "2001", "process"] }
+          }
+        },
+        {
+          "name": "Process Request - Reject",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"REJECT\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/requests/2001/process", "host": ["{{baseUrl}}"], "path": ["requests", "2001", "process"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧾 Invoices",
+      "item": [
+        {
+          "name": "Get All Invoices",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/invoices", "host": ["{{baseUrl}}"], "path": ["invoices"] }
+          }
+        },
+        {
+          "name": "Get Invoices by Hospital",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/invoices/hospital/1", "host": ["{{baseUrl}}"], "path": ["invoices", "hospital", "1"] }
+          }
+        },
+        {
+          "name": "Pay Invoice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 8662.50\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/invoices/INV5001/pay", "host": ["{{baseUrl}}"], "path": ["invoices", "INV5001", "pay"] }
+          }
+        }
+      ]
+    }
+  ]
+}
